@@ -1,0 +1,6 @@
+{
+  "name": "Coin Flip",
+  "description": "A minimalist, Apple iOS-inspired progressive web app for unbiased 3D virtual coin flips with Web Audio synthesis and haptics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

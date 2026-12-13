@@ -1,0 +1,755 @@
+/* ==========================================================================
+   Coin Flip — Apple iOS HIG Minimalist Design System
+   Pure CSS3 • Automatic Light (#F2F2F7) & Pure OLED Dark (#000000)
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* iOS Light Mode Palette */
+  --bg: #F2F2F7;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-hover: #FFFFFF;
+  --surface-active: rgba(229, 229, 234, 0.9);
+  --surface-subtle: rgba(118, 118, 128, 0.1);
+  --border-hairline: rgba(60, 60, 67, 0.09);
+
+  --text-primary: #1C1C1E;
+  --text-secondary: #636366;
+  --text-muted: #8E8E93;
+
+  --cta-bg: #1C1C1E;
+  --cta-bg-hover: #2C2C2E;
+  --cta-text: #FFFFFF;
+  --cta-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.08);
+
+  --badge-bg: rgba(255, 255, 255, 0.92);
+  --badge-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  --focus-ring: #007AFF;
+
+  /* Brushed Champagne Gold Metallic Tokens */
+  --coin-size: clamp(210px, 56vw, 256px);
+  --coin-highlight-core: #FFF9E6;
+  --coin-ink: #5A3F10;
+  --coin-ink-shadow: rgba(255, 246, 214, 0.6);
+  --coin-shadow-color: rgba(28, 22, 10, 0.2);
+
+  /* Animation timing */
+  --flip-duration: 1200ms;
+}
+
+/* Automatic OLED Dark Mode via System Preference */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #000000;
+    --surface: rgba(28, 28, 30, 0.9);
+    --surface-hover: #2C2C2E;
+    --surface-active: #3A3A3C;
+    --surface-subtle: rgba(118, 118, 128, 0.22);
+    --border-hairline: rgba(255, 255, 255, 0.11);
+
+    --text-primary: #F5F5F7;
+    --text-secondary: #AEAEB2;
+    --text-muted: #8E8E93;
+
+    --cta-bg: #F5F5F7;
+    --cta-bg-hover: #FFFFFF;
+    --cta-text: #000000;
+    --cta-shadow: 0 10px 28px -6px rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.6);
+
+    --badge-bg: rgba(28, 28, 30, 0.95);
+    --badge-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+
+    --focus-ring: #0A84FF;
+    --coin-shadow-color: rgba(224, 184, 96, 0.16);
+  }
+}
+
+/* Explicit Manual Dark Mode Override */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: rgba(28, 28, 30, 0.9);
+  --surface-hover: #2C2C2E;
+  --surface-active: #3A3A3C;
+  --surface-subtle: rgba(118, 118, 128, 0.22);
+  --border-hairline: rgba(255, 255, 255, 0.11);
+
+  --text-primary: #F5F5F7;
+  --text-secondary: #AEAEB2;
+  --text-muted: #8E8E93;
+
+  --cta-bg: #F5F5F7;
+  --cta-bg-hover: #FFFFFF;
+  --cta-text: #000000;
+  --cta-shadow: 0 10px 28px -6px rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.6);
+
+  --badge-bg: rgba(28, 28, 30, 0.95);
+  --badge-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+
+  --focus-ring: #0A84FF;
+  --coin-shadow-color: rgba(224, 184, 96, 0.16);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Base Reset & Native Mobile Touch Ergonomics
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   App Shell Layout (Full-Viewport Zero-Clutter Utility)
+   ========================================================================== */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+/* ==========================================================================
+   Top Bar (Only Sound Toggle + Theme Toggle)
+   ========================================================================== */
+
+.top-bar {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.icon-btn:hover {
+  background-color: var(--surface-hover);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+  background-color: var(--surface-active);
+}
+
+.icon-btn .icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* Sound Icon States */
+.icon-sound-off {
+  display: none !important;
+}
+
+#sound-toggle.is-muted .icon-sound-on {
+  display: none !important;
+}
+
+#sound-toggle.is-muted .icon-sound-off {
+  display: block !important;
+}
+
+#sound-toggle.is-muted {
+  color: var(--text-muted);
+}
+
+/* Theme Icon States (Light shows Moon, Dark shows Sun) */
+.icon-sun {
+  display: none !important;
+}
+
+.icon-moon {
+  display: block !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .icon-sun {
+    display: block !important;
+  }
+  :root:not([data-theme='light']) .icon-moon {
+    display: none !important;
+  }
+}
+
+:root[data-theme='dark'] .icon-sun {
+  display: block !important;
+}
+
+:root[data-theme='dark'] .icon-moon {
+  display: none !important;
+}
+
+:root[data-theme='light'] .icon-sun {
+  display: none !important;
+}
+
+:root[data-theme='light'] .icon-moon {
+  display: block !important;
+}
+
+/* ==========================================================================
+   Center Stage: Result Pill + Tactile 3D Coin
+   ========================================================================== */
+
+.stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 4vh, 36px);
+  min-height: 0;
+}
+
+/* Fixed-height slot prevents layout shift when badge fades in/out */
+.result-slot {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 108px;
+  height: 36px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  background-color: var(--badge-bg);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--badge-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(8px) scale(0.94);
+  pointer-events: none;
+  transition:
+    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.result-badge.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* ==========================================================================
+   3D Coin Scene, Toss Arc & Brushed Champagne Gold Materials
+   ========================================================================== */
+
+.coin-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.coin-scene {
+  width: var(--coin-size);
+  height: var(--coin-size);
+  perspective: 1000px;
+  -webkit-perspective: 1000px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.coin-scene:not([aria-disabled='true']):hover {
+  transform: scale(1.02);
+}
+
+.coin-scene:not([aria-disabled='true']):active {
+  transform: scale(0.96);
+}
+
+.coin-scene[aria-disabled='true'] {
+  cursor: default;
+}
+
+.coin-arc {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.coin-arc.is-tossing {
+  animation: coinTossArc var(--flip-duration) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes coinTossArc {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  12% {
+    transform: translateY(-28px) scale(1.05);
+  }
+  44% {
+    transform: translateY(-76px) scale(1.13);
+  }
+  78% {
+    transform: translateY(-14px) scale(1.02);
+  }
+  92% {
+    transform: translateY(4px) scale(0.99);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.coin {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform var(--flip-duration) cubic-bezier(0.2, 0.88, 0.28, 1);
+  will-change: transform;
+}
+
+/* Realistic Metallic Edge / Rim Thickness Layers */
+.coin-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: translateZ(var(--z));
+  background: linear-gradient(
+    135deg,
+    #B68D37 0%,
+    #E7CB82 28%,
+    #8E691D 55%,
+    #D6B25E 82%,
+    #7B5A15 100%
+  );
+  border: 1px solid rgba(255, 245, 210, 0.28);
+  pointer-events: none;
+}
+
+/* Coin Faces */
+.coin-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px;
+  overflow: hidden;
+
+  /* Brushed Champagne-Gold Metallic Finish */
+  background:
+    radial-gradient(
+      circle at 30% 24%,
+      rgba(255, 252, 240, 0.72) 0%,
+      rgba(255, 244, 210, 0.16) 28%,
+      rgba(155, 114, 34, 0.08) 68%,
+      rgba(96, 68, 14, 0.26) 100%
+    ),
+    conic-gradient(
+      from 215deg at 50% 50%,
+      #D8B15B 0deg,
+      #F5E2AA 46deg,
+      #C59B41 102deg,
+      #F3DDA0 160deg,
+      #B98E34 220deg,
+      #EFE0B0 286deg,
+      #C89F45 330deg,
+      #D8B15B 360deg
+    );
+
+  /* Raised outer machined metallic bevel */
+  box-shadow:
+    inset 0 2px 3px rgba(255, 252, 238, 0.85),
+    inset 0 -3px 5px rgba(102, 72, 16, 0.45),
+    inset 0 0 0 6px rgba(186, 144, 56, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+/* Subtle diagonal specular sheen */
+.coin-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(
+    128deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.12) 26%,
+    rgba(255, 255, 255, 0) 48%,
+    rgba(255, 255, 255, 0) 76%,
+    rgba(255, 248, 224, 0.22) 100%
+  );
+  pointer-events: none;
+}
+
+/* Fine radial brushed grain ring */
+.coin-face::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 250, 230, 0.48);
+  box-shadow: inset 0 0 0 1px rgba(114, 80, 18, 0.22);
+  pointer-events: none;
+}
+
+.coin-face--heads {
+  transform: rotateY(0deg) translateZ(6px);
+}
+
+/* Pre-rotated 180deg so TAILS is never mirrored */
+.coin-face--tails {
+  transform: rotateY(180deg) translateZ(6px);
+}
+
+.coin-inner-ring {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(90, 63, 16, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 222, 0.55),
+    0 1px 0 rgba(255, 248, 222, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.coin-emblem {
+  width: clamp(64px, 17vw, 80px);
+  height: clamp(64px, 17vw, 80px);
+  color: var(--coin-ink);
+  filter: drop-shadow(0 1px 0 var(--coin-ink-shadow));
+}
+
+.coin-label {
+  font-size: clamp(13px, 3.6vw, 15px);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  padding-left: 0.26em; /* Optical centering for tracked letters */
+  color: var(--coin-ink);
+  text-shadow: 0 1px 0 var(--coin-ink-shadow);
+}
+
+/* Dynamic Grounded Ambient Shadow */
+.coin-shadow {
+  width: calc(var(--coin-size) * 0.72);
+  height: 18px;
+  margin-top: 22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    var(--coin-shadow-color) 0%,
+    transparent 72%
+  );
+  filter: blur(4px);
+  transform: scale(1);
+  opacity: 0.9;
+  will-change: transform, opacity;
+}
+
+.coin-shadow.is-tossing {
+  animation: coinShadowArc var(--flip-duration) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes coinShadowArc {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  44% {
+    transform: scale(0.56);
+    opacity: 0.32;
+  }
+  92% {
+    transform: scale(1.04);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+}
+
+/* ==========================================================================
+   Bottom Controls: iOS Pill CTA + Low-Contrast Session Tally
+   ========================================================================== */
+
+.bottom-controls {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.flip-btn {
+  width: 100%;
+  max-width: 240px;
+  height: 54px;
+  border-radius: 9999px;
+  background-color: var(--cta-bg);
+  color: var(--cta-text);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-shadow: var(--cta-shadow);
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    opacity 180ms ease;
+}
+
+.flip-btn:hover:not(:disabled) {
+  background-color: var(--cta-bg-hover);
+}
+
+.flip-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.flip-btn:disabled {
+  opacity: 0.52;
+  cursor: default;
+  transform: scale(0.985);
+}
+
+/* Subtle Low-Contrast Session Tally Pill */
+.tally-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 6px 0 16px;
+  border-radius: 9999px;
+  background-color: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+
+.tally-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.tally-text strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.tally-dot {
+  margin: 0 3px;
+  color: var(--text-muted);
+}
+
+.reset-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  position: relative;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms ease;
+}
+
+/* Invisible 44px touch target expansion without altering sleek visual size */
+.reset-btn::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.reset-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.reset-btn:hover:not(:disabled) {
+  background-color: var(--surface-subtle);
+  color: var(--text-primary);
+}
+
+.reset-btn:active:not(:disabled) {
+  transform: rotate(-45deg) scale(0.9);
+}
+
+.reset-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Unobtrusive Native PWA Install Trigger (Hidden unless browser supports prompt) */
+.install-link {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 6px 12px;
+  border-radius: 9999px;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.install-link:hover {
+  color: var(--text-primary);
+  background-color: var(--surface-subtle);
+}
+
+.install-link[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Accessibility: Reduced Motion Compliance
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --flip-duration: 360ms;
+  }
+
+  .coin-arc.is-tossing,
+  .coin-shadow.is-tossing {
+    animation: none;
+  }
+
+  .coin {
+    transition: transform 360ms ease-out;
+  }
+}
+
+/* Short viewport safety (e.g. landscape phones) */
+@media (max-height: 600px) {
+  :root {
+    --coin-size: clamp(150px, 34vh, 196px);
+  }
+
+  .stage {
+    gap: 14px;
+  }
+
+  .coin-shadow {
+    margin-top: 12px;
+  }
+
+  .bottom-controls {
+    gap: 10px;
+  }
+
+  .flip-btn {
+    height: 46px;
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Coin Flip</title>
+    <meta
+      name="description"
+      content="A minimalist, Apple iOS-inspired progressive web app for unbiased 3D virtual coin flips with Web Audio synthesis and haptics."
+    />
+    <meta property="og:title" content="Coin Flip" />
+    <meta
+      property="og:description"
+      content="A minimalist, Apple iOS-inspired progressive web app for unbiased 3D virtual coin flips."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- PWA & iOS Standalone Configuration -->
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#F2F2F7" id="theme-color-meta" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Coin Flip" />
+
+    <!-- Dynamically populated by offscreen 512x512 HTML5 canvas on load -->
+    <link rel="apple-touch-icon" id="apple-touch-icon" href="" />
+    <link rel="icon" type="image/png" id="favicon-icon" href="" />
+
+    <link rel="stylesheet" href="./style.css" />
+
+    <!-- Apply saved theme before first paint to avoid flash -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('coinflip-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Minimalist Top Bar: Sound & Theme toggles only -->
+      <header class="top-bar" aria-label="Controls">
+        <button
+          type="button"
+          id="sound-toggle"
+          class="icon-btn"
+          aria-label="Mute sound"
+          aria-pressed="false"
+          title="Toggle sound"
+        >
+          <!-- Sound On Icon -->
+          <svg
+            class="icon icon-sound-on"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <!-- Sound Off Icon -->
+          <svg
+            class="icon icon-sound-off"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn"
+          aria-label="Switch color theme"
+          title="Toggle Light / Dark theme"
+        >
+          <!-- Sun Icon (shown in Dark Mode) -->
+          <svg
+            class="icon icon-sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <line x1="12" y1="2.5" x2="12" y2="4.5"></line>
+            <line x1="12" y1="19.5" x2="12" y2="21.5"></line>
+            <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+            <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+            <line x1="2.5" y1="12" x2="4.5" y2="12"></line>
+            <line x1="19.5" y1="12" x2="21.5" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
+            <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+          </svg>
+          <!-- Moon Icon (shown in Light Mode) -->
+          <svg
+            class="icon icon-moon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Center Stage -->
+      <main class="stage">
+        <!-- Result Pill Badge (only visible after landing) -->
+        <div class="result-slot" aria-live="polite" aria-atomic="true">
+          <div id="result-badge" class="result-badge" role="status"></div>
+        </div>
+
+        <!-- Tactile 3D Coin -->
+        <div class="coin-wrapper">
+          <button
+            type="button"
+            id="coin-trigger"
+            class="coin-scene"
+            aria-label="Flip coin"
+          >
+            <div id="coin-arc" class="coin-arc">
+              <div id="coin" class="coin">
+                <!-- Realistic Metallic Rim Thickness Layers -->
+                <span class="coin-edge" style="--z: -4px" aria-hidden="true"></span>
+                <span class="coin-edge" style="--z: -2px" aria-hidden="true"></span>
+                <span class="coin-edge" style="--z: 0px" aria-hidden="true"></span>
+                <span class="coin-edge" style="--z: 2px" aria-hidden="true"></span>
+                <span class="coin-edge" style="--z: 4px" aria-hidden="true"></span>
+
+                <!-- Front Face: HEADS -->
+                <div class="coin-face coin-face--heads">
+                  <div class="coin-inner-ring">
+                    <svg
+                      class="coin-emblem"
+                      viewBox="0 0 80 80"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <!-- Minimalist Crown Emblem -->
+                      <path
+                        d="M17 50L12.5 26.5L28 37.5L40 19L52 37.5L67.5 26.5L63 50H17Z"
+                        fill="currentColor"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linejoin="round"
+                      />
+                      <rect
+                        x="17"
+                        y="55.5"
+                        width="46"
+                        height="5.5"
+                        rx="2.75"
+                        fill="currentColor"
+                      />
+                      <circle cx="40" cy="13.5" r="2.6" fill="currentColor" />
+                      <circle cx="12.5" cy="21.5" r="2.2" fill="currentColor" />
+                      <circle cx="67.5" cy="21.5" r="2.2" fill="currentColor" />
+                    </svg>
+                    <span class="coin-label">HEADS</span>
+                  </div>
+                </div>
+
+                <!-- Back Face: TAILS (pre-rotated 180deg on Y axis) -->
+                <div class="coin-face coin-face--tails">
+                  <div class="coin-inner-ring">
+                    <svg
+                      class="coin-emblem"
+                      viewBox="0 0 80 80"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <!-- Minimalist Geometric Eight-Point Star Emblem -->
+                      <path
+                        d="M40 10L46.4 33.6L70 40L46.4 46.4L40 70L33.6 46.4L10 40L33.6 33.6L40 10Z"
+                        fill="currentColor"
+                      />
+                      <path
+                        d="M40 22L43.6 36.4L58 40L43.6 43.6L40 58L36.4 43.6L22 40L36.4 36.4L40 22Z"
+                        fill="var(--coin-highlight-core)"
+                        opacity="0.32"
+                      />
+                      <circle
+                        cx="40"
+                        cy="40"
+                        r="24"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-opacity="0.45"
+                      />
+                    </svg>
+                    <span class="coin-label">TAILS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </button>
+
+          <!-- Grounded Dynamic Shadow -->
+          <div id="coin-shadow" class="coin-shadow" aria-hidden="true"></div>
+        </div>
+      </main>
+
+      <!-- Bottom Action & Session Tally -->
+      <footer class="bottom-controls">
+        <button type="button" id="flip-btn" class="flip-btn">Flip Coin</button>
+
+        <div class="tally-pill" aria-label="Session tally">
+          <span class="tally-text">
+            Heads: <strong id="heads-count">0</strong>
+            <span class="tally-dot" aria-hidden="true">&bull;</span>
+            Tails: <strong id="tails-count">0</strong>
+          </span>
+          <button
+            type="button"
+            id="reset-btn"
+            class="reset-btn"
+            aria-label="Reset session tally"
+            title="Reset tally"
+            disabled
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Shown only if browser exposes native PWA install prompt -->
+        <button
+          type="button"
+          id="install-btn"
+          class="install-link"
+          hidden
+        >
+          Add to Home Screen
+        </button>
+      </footer>
+    </div>
+
+    <script src="./script.js" defer></script>
+  </body>
+</html>
